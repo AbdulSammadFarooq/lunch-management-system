@@ -16,5 +16,5 @@
     { "id": "adeel", "name": "Adeel Ahmed", "openingBalance": 190.17, "active": true },
     { "id": "kashif", "name": "Kashif", "openingBalance": 0, "active": true }
   ],
-  "months": ["2026-08","2026-09","2026-10","2026-11"]
+  "months": ["2026-08","2026-09","2026-10","2026-11","2026-12"]
 }
