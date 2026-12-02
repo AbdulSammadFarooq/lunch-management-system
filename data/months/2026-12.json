@@ -6,6 +6,9 @@
       { "type": "tip", "title": "Tip", "charges": { "sammad": 4, "wajahat": 4, "umair": 4, "rizwan": 4, "junaid": 4 } },
       { "type": "meal", "title": "Tea", "paidBy": { "umair": 220 }, "for": ["umair", "rizwan"], "note": "Tea at Quetta Cafe" },
       { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 220 }, "for": ["sammad", "wajahat", "umair", "rizwan", "junaid"] }
+    ],
+    "2026-12-02": [
+      { "type": "meal", "title": "Lunch at Office", "paidBy": { "sammad": 380 }, "shares": { "sammad": 160, "wajahat": 160, "umair": 60 } }
     ]
   }
 }
