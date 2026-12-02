@@ -8,7 +8,8 @@
       { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 220 }, "for": ["sammad", "wajahat", "umair", "rizwan", "junaid"] }
     ],
     "2026-12-02": [
-      { "type": "meal", "title": "Lunch at Office", "paidBy": { "sammad": 380 }, "shares": { "sammad": 160, "wajahat": 160, "umair": 60 } }
+      { "type": "meal", "title": "Lunch at Office", "paidBy": { "sammad": 380 }, "shares": { "sammad": 160, "wajahat": 160, "umair": 60 } },
+      { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 160 }, "for": ["sammad", "wajahat", "umair"] }
     ]
   }
 }
