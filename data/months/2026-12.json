@@ -10,6 +10,11 @@
     "2026-12-02": [
       { "type": "meal", "title": "Lunch at Office", "paidBy": { "sammad": 380 }, "shares": { "sammad": 160, "wajahat": 160, "umair": 60 } },
       { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 160 }, "for": ["sammad", "wajahat", "umair"] }
+    ],
+    "2026-12-03": [
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 40, "junaid": 200 }, "for": ["sammad", "umair", "rizwan", "junaid"] },
+      { "type": "meal", "title": "Toothpaste", "paidBy": { "sammad": 50 }, "for": ["rizwan"] },
+      { "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "wajahat": 1000 } }
     ]
   }
 }
