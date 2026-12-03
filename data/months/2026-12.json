@@ -14,7 +14,8 @@
     "2026-12-03": [
       { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 40, "junaid": 200 }, "for": ["sammad", "umair", "rizwan", "junaid"] },
       { "type": "meal", "title": "Toothpaste", "paidBy": { "sammad": 50 }, "for": ["rizwan"] },
-      { "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "wajahat": 1000 } }
+      { "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "wajahat": 1000 } },
+      { "type": "meal", "title": "Tea", "paidBy": { "sammad": 520 }, "for": ["sammad", "umair", "rizwan", "junaid"] }
     ]
   }
 }
