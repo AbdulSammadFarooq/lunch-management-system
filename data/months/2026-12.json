@@ -17,6 +17,9 @@
       { "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "wajahat": 1000 } },
       { "type": "meal", "title": "Tea", "paidBy": { "sammad": 520 }, "for": ["sammad", "umair", "rizwan", "junaid"] },
       { "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "umair": 3000 } }
+    ],
+    "2026-12-04": [
+      { "type": "meal", "title": "Friday Lunch (Pulao Khana)", "paidBy": { "sammad": 1650 }, "for": ["sammad", "rizwan", "junaid"] }
     ]
   }
 }

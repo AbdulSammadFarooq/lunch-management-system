@@ -14,7 +14,7 @@
     { "id": "junaid", "name": "Muhammad Junaid", "openingBalance": 2535.73, "active": true },
     { "id": "arslan", "name": "Arslan", "openingBalance": 295.69, "active": false },
     { "id": "adeel", "name": "Adeel Ahmed", "openingBalance": 190.17, "active": true },
-    { "id": "kashif", "name": "Kashif", "openingBalance": 0, "active": true }
+    { "id": "kashif", "name": "Kashif", "openingBalance": 0, "active": false }
   ],
   "months": ["2026-08","2026-09","2026-10","2026-11","2026-12"]
 }
