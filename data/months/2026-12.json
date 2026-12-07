@@ -27,7 +27,10 @@
     "2026-12-07": [
       { "type": "transfer", "title": "Shopping", "from": "sammad", "to": "umair", "amount": 6230, "ownMoney": true },
       { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 420 }, "shares": { "sammad": 60, "umair": 120, "rizwan": 120, "junaid": 120 } },
-      { "type": "meal", "title": "Breakfast", "paidBy": { "sammad": 100 }, "for": ["umair"] }
+      { "type": "meal", "title": "Breakfast", "paidBy": { "sammad": 100 }, "for": ["umair"] },
+      { "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "rizwan": 7000 } },
+      { "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "junaid": 500 } },
+      { "type": "meal", "title": "Tea", "paidBy": { "sammad": 400 }, "for": ["sammad", "umair", "junaid"] }
     ]
   }
 }
