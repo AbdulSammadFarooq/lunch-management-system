@@ -1,7 +1,18 @@
 const fs = require("fs");
 const http = require("http");
 const path = require("path");
-const L = require("./ledger");
+/** ledger.js, re-read whenever the file changes, so a running server never saves with old rules
+    (an old copy would silently drop fields it doesn't know, like "ownMoney"). */
+const LEDGER_FILE = require.resolve("./ledger");
+let ledgerStamp = 0;
+function freshLedger() {
+  const stamp = fs.statSync(LEDGER_FILE).mtimeMs;
+  if (stamp !== ledgerStamp) {
+    delete require.cache[LEDGER_FILE];
+    ledgerStamp = stamp;
+  }
+  return require(LEDGER_FILE);
+}
 
 const ROOT = __dirname;
 const HOST = process.env.HOST || "127.0.0.1";
@@ -64,6 +75,7 @@ function pruneBackups() {
 
 /** Write only the files whose text changed. Old versions go to data/.backup/<time>/ first. */
 function saveLedger(ledger) {
+  const L = freshLedger();
   const { book, months } = L.disassemble(ledger);
   const planned = new Map([[path.join(DATA, "book.json"), L.stringifyBook(book)]]);
   for (const [key, doc] of Object.entries(months)) planned.set(path.join(MONTHS, `${key}.json`), L.stringifyMonth(doc));
@@ -106,7 +118,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/api/book") {
     if (req.method !== "PUT") return send(res, 405, "Method not allowed");
     try {
-      const result = L.validate(JSON.parse(await readBody(req)));
+      const result = freshLedger().validate(JSON.parse(await readBody(req)));
       if (!result.ok) return sendJson(res, 400, { error: result.errors[0], errors: result.errors });
       const written = saveLedger(result.ledger);
       if (written.length) console.log(`[${new Date().toLocaleTimeString()}] saved: ${written.join(", ")}`);

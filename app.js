@@ -195,11 +195,19 @@ function describe(e) {
   return { ef, meta, line, amount, small };
 }
 
+/** Is the pot holder the payer (meal) or the giver/receiver (transfer)? Only then "own money" matters. */
+function involvesHolder(e, holder) {
+  if (e.type === "meal") return Object.prototype.hasOwnProperty.call(e.paidBy || {}, holder);
+  if (e.type === "transfer") return e.from === holder || e.to === holder;
+  return false;
+}
+
 function potTag(e) {
   const holder = state.view.holder;
   const ef = L.effectOf(e);
   const f = L.potFlow(ef, holder);
   if (e.type === "pot") return e.heldBy === holder ? `<span class="tag in">into pot</span>` : "";
+  if (e.ownMoney && involvesHolder(e, holder)) return `<span class="tag self">own money</span>`;
   if (e.type === "transfer") return f.potChange > 0 ? `<span class="tag in">into pot</span>` : f.potChange < 0 ? `<span class="tag pot">from pot</span>` : `<span class="tag out">outside pot</span>`;
   if (e.type !== "meal") return "";
   if (f.fromPot > 0.004 && f.outside > 0.004) return `<span class="tag pot">pot + outside</span>`;
@@ -396,9 +404,45 @@ function sourcesCard(m, inDrawer = false) {
 
 function emptyState(text) { return `<div class="empty">${icon("logo")}<p>${esc(text)}</p></div>`; }
 
-/** The pot holder's wallet mixes two things: pot cash they keep for the group, and their own balance.
-    Wallets show only the personal part; the pot cash is shown separately. */
-const personalBalance = (k) => (k === state.view.holder ? state.view.holderPersonal : state.view.balances.get(k) || 0);
+/** Same rule for everyone, the pot holder included: wallet = opening + paid − share on every entry.
+    (Pot money handed to the holder counts against the holder, because they now keep the group's cash.) */
+const personalBalance = (k) => state.view.balances.get(k) || 0;
+
+/** How the pot holder's own balance is made up (used on the overview and in their drawer). */
+function holderFlow() {
+  const v = state.view;
+  const hs = v.holderStatement;
+  const g = hs.groups;
+  const line = (label, val, sub, cls = "") => `<div class="st-row ${cls}"><div><strong>${label}</strong>${sub ? `<small>${sub}</small>` : ""}</div><b class="${val > L.EPS ? "good" : val < -L.EPS ? "bad" : "faint"}">${money(val, true)}</b><span></span></div>`;
+  const order = ["before", "ownFood", "paidOwn", "cashGiven", "cashReceived", "charges"];
+  const hints = {
+    before: "Old balance from the months before the pot was tracked",
+    ownFood: "Their share when someone else paid the bill",
+    paidOwn: "Paid personally for others, not from the pot",
+    cashGiven: "Cash handed to someone from their own pocket",
+    cashReceived: "Cash someone handed to them personally",
+    charges: "Tax and tips charged to them"
+  };
+  return `<div class="statement flow">
+    ${line("Opening balance", hs.opening, "Where the book started")}
+    ${order.filter((k) => g[k].count).map((k) => line(g[k].label, g[k].value, `${hints[k]} · ${plural(g[k].count, "entry", "entries")}`)).join("")}
+    ${g.pot.count ? line(g.pot.label, 0, `${plural(g.pot.count, "entry", "entries")}. This is group money, so it doesn't change their own balance`, "muted-row") : ""}
+    <div class="st-row total"><div><strong>= Own money</strong><small>${hs.total > L.EPS ? "The group owes them this much" : hs.total < -L.EPS ? "They should pay this much in" : "All settled"}</small></div><b class="${hs.total > L.EPS ? "good" : hs.total < -L.EPS ? "bad" : ""}">${money(hs.total, true)}</b><span></span></div>
+  </div>`;
+}
+
+function holderSplit() {
+  const v = state.view;
+  const bal = v.balances.get(v.holder) || 0;
+  const own = v.holderStatement.total;
+  const name = esc(shortName(v.holder));
+  const cls = (x) => (x > L.EPS ? "good" : x < -L.EPS ? "bad" : "faint");
+  return `<div class="statement flow">
+    <div class="st-row"><div><strong>Own money</strong><small>What the group owes ${name} personally (details below)</small></div><b class="${cls(own)}">${money(own, true)}</b><span></span></div>
+    <div class="st-row"><div><strong>− Pot cash ${name} is holding</strong><small>Group money still in ${name}'s hands</small></div><b class="${cls(-v.potCash)}">${money(-v.potCash, true)}</b><span></span></div>
+    <div class="st-row total"><div><strong>= ${name}'s balance</strong><small>Same as in Wallets. Paid − share on every entry, like everyone else</small></div><b class="${cls(bal)}">${money(bal, true)}</b><span></span></div>
+  </div>`;
+}
 
 function walletRows() {
   const v = state.view;
@@ -416,7 +460,7 @@ function walletList() {
     const food = v.current.foodBy.get(r.p.id) || 0;
     const usual = v.averageFood.get(r.p.id) || 0;
     const note = r.p.id === v.holder
-      ? `also holds ${money(v.potCash)} pot cash`
+      ? `holds ${money(v.potCash)} pot cash (included)`
       : [food > L.EPS ? `ate ${money(food)} this month` : "", usual > L.EPS && !v.averageIsCurrentOnly ? `usually ${money(usual)}/month` : ""].filter(Boolean).join(" · ");
     const status = r.bal > L.EPS ? ["good", "gets back"] : r.bal < -L.EPS ? ["bad", "owes"] : ["faint", "settled"];
     const w = (Math.abs(r.bal) / max) * 50;
@@ -535,7 +579,7 @@ function renderPeople(root) {
       return `<button class="card person-card reveal" type="button" data-person="${esc(p.id)}" style="--h:${hue(p.id)};--i:${i % 8}">
         <div class="top">${avatar(p.id, "")}<div><strong>${esc(p.name)}</strong>${p.active === false ? '<span class="badge">inactive</span>' : p.id === v.holder ? '<span class="badge">pot holder</span>' : ""}</div></div>
         <div class="bal ${cls}" ${countAttr(bal, { abs: true })}>${money(Math.abs(bal))}</div>
-        <div class="status ${cls}">${word}${p.id === v.holder ? ` <span class="faint">· holds ${money(v.potCash)} pot cash</span>` : ""}</div>
+        <div class="status ${cls}">${word}${p.id === v.holder ? ` <span class="faint">· holds ${money(v.potCash)} pot cash (included)</span>` : ""}</div>
         <div class="mini-stats">
           <div><small>This month</small><b>${money(Math.round(v.current.foodBy.get(p.id) || 0))}</b></div>
           <div><small>Usual month</small><b>${money(Math.round(v.averageFood.get(p.id) || 0))}</b></div>
@@ -639,21 +683,18 @@ function openPerson(k) {
       <p class="muted" style="font-size:13px">${bal > L.EPS ? "The group owes them this much." : bal < -L.EPS ? "They should pay this much in." : "All settled."}</p></div></div>
     ${isHolder ? `<div class="card" style="margin-bottom:16px">
       <h3 style="margin-bottom:8px">Pot holder</h3>
-      <div class="statement">
-        <div class="st-row"><div><strong>Pot cash held for the group</strong><small>Collected − paid from the pot, since ${L.monthLabel(v.months.find((m) => m.potTracked)?.key || "")}</small></div><b>${money(v.potCash)}</b><span></span></div>
-        <div class="st-row"><div><strong>Own wallet</strong><small>Their own food and payments, apart from the pot</small></div><b class="${bal > L.EPS ? "good" : bal < -L.EPS ? "bad" : ""}">${money(bal, true)}</b><span></span></div>
-        <div class="st-row"><div><strong>Statement total</strong><small>Own wallet − pot cash (this is what the lines below add up to)</small></div><b>${money(v.balances.get(k) || 0, true)}</b><span></span></div>
-      </div></div>` : ""}
+      ${holderSplit()}
+      <details class="own-details"><summary>How the own money is made up</summary>${holderFlow()}</details></div>` : ""}
     ${monthsFood.length ? `<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Food by month</h3></div><div class="hbars">${monthsFood.map(([m, val], i) => `
       <div class="hbar"><span class="name">${L.monthLabel(m, true)}</span><span class="track"><span class="fill" style="--w:${(val / maxFood) * 100}%;--i:${i}"></span></span><span class="val">${money(val)}</span></div>`).join("")}</div></div>` : ""}
     <h3 style="margin-bottom:6px">Statement</h3>
-    <p class="muted" style="font-size:13px;margin-bottom:8px">Each line: what they paid minus their share. Right column is the running wallet.</p>
-    <div class="statement">${rows.map((r) => {
+    <p class="muted" style="font-size:13px;margin-bottom:8px">Each line: what they paid minus their share${isHolder ? " (pot money received counts as minus: it's the group's cash)" : ""}. Right column is the running balance.</p>
+    <div class="statement" id="personStatement">${rows.map((r) => {
       const e = r.effect.entry;
       const paid = r.effect.paid.get(k) || 0;
       const share = r.effect.shares.get(k) || 0;
       return `<div class="st-row"><div><strong>${esc(e.title)}</strong><small>${fmtDate(e.date, { day: "numeric", month: "short", year: "numeric" })} · ${paid ? `paid ${money(paid)}` : ""}${paid && share ? " · " : ""}${share ? `share ${money(share)}` : ""}${!paid && !share ? "joined, no cost" : ""}</small></div>
-        <b class="${r.change > 0 ? "good" : r.change < 0 ? "bad" : "faint"}">${money(r.change, true)}</b><span class="bal">${money(r.balance)}</span></div>`;
+        <b class="${r.change > L.EPS ? "good" : r.change < -L.EPS ? "bad" : "faint"}">${money(r.change, true)}</b><span class="bal">${money(r.balance)}</span></div>`;
     }).join("")}
       <div class="st-row"><div><strong>Opening balance</strong><small>Before the first entry in the book</small></div><b>${money(p.openingBalance, true)}</b><span class="bal">${money(p.openingBalance)}</span></div>
     </div>`);
@@ -704,13 +745,13 @@ function blankForm(type = "meal") {
     type, date: L.todayISO(), title: DEFAULT_TITLE[type], note: "",
     payer: holder, multiPay: false, total: "", payers: {},
     eaters: eatersOf(last).filter((k) => activeIds.has(k)), split: "equal", shares: {},
-    holder, potIn: {}, from: "", to: holder, amount: "", charges: {}
+    holder, potIn: {}, from: "", to: holder, amount: "", charges: {}, ownMoney: false
   };
 }
 
 function formFromEntry(e) {
   const f = blankForm(e.type);
-  Object.assign(f, { date: e.date, title: e.title, note: e.note || "" });
+  Object.assign(f, { date: e.date, title: e.title, note: e.note || "", ownMoney: e.ownMoney === true });
   const str = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, String(v)]));
   if (e.type === "meal") {
     const payers = Object.keys(e.paidBy);
@@ -848,6 +889,10 @@ function renderForm() {
   }
 
   body += `
+    ${f.type === "meal" || f.type === "transfer" ? `<label class="own-toggle" id="ownToggle" hidden>
+      <input type="checkbox" data-own ${f.ownMoney ? "checked" : ""}>
+      <span><b>${esc(shortName(state.view.holder))} used personal money</b><small>Not the pot money. The pot stays the same, and ${esc(shortName(state.view.holder))}'s own balance goes up.</small></span>
+    </label>` : ""}
     <label class="field"><span>Note <span class="faint">(optional)</span></span><input data-f="note" value="${esc(f.note)}" placeholder="e.g. Cash 1000 & 150 for next cola"></label>
     <div class="preview" id="preview"></div>`;
   $("sheetBody").innerHTML = body;
@@ -887,7 +932,8 @@ function entryFromForm(strict) {
     }
     if (!f.eaters.length) return fail("Pick who ate.");
     const order = state.ledger.people.map((p) => p.id).filter((k) => f.eaters.includes(k));
-    if (f.split === "equal") return { entry: { ...base, paidBy, for: order } };
+    const own = f.ownMoney && state.view.holder in paidBy ? { ownMoney: true } : {};
+    if (f.split === "equal") return { entry: { ...base, paidBy, for: order, ...own } };
     const shares = {};
     for (const k of order) {
       const raw = f.shares[k];
@@ -896,7 +942,7 @@ function entryFromForm(strict) {
       shares[k] = n;
     }
     if (strict && Object.values(shares).every((v) => !v)) return fail("Type at least one share, or switch to Equal.");
-    return { entry: { ...base, paidBy, shares } };
+    return { entry: { ...base, paidBy, shares, ...own } };
   }
   if (f.type === "pot") {
     const r = amounts(f.potIn);
@@ -909,7 +955,8 @@ function entryFromForm(strict) {
     if (!f.from || !f.to) return fail("Pick who gave and who received.");
     if (f.from === f.to) return fail("Giver and receiver must be different.");
     if (!(amount > 0)) return fail("Type the amount.");
-    return { entry: { ...base, from: f.from, to: f.to, amount } };
+    const own = f.ownMoney && (f.from === state.view.holder || f.to === state.view.holder) ? { ownMoney: true } : {};
+    return { entry: { ...base, from: f.from, to: f.to, amount, ...own } };
   }
   const r = amounts(f.charges);
   if (r.bad) return fail(r.bad);
@@ -942,6 +989,8 @@ function updateLive() {
   if (r.error) { pv.innerHTML = `<h4>Preview</h4><p class="muted" style="font-size:13.5px">${esc(r.error)}</p>`; return; }
   const ef = L.effectOf(r.entry);
   const holder = state.view.holder;
+  const ownEl = $("ownToggle");
+  if (ownEl) ownEl.hidden = !involvesHolder(r.entry, holder);
   let potLine = "";
   const flow = L.potFlow(ef, holder);
   if (flow.potChange > 0.004) potLine = `Pot +${money(flow.potChange)}`;
@@ -950,7 +999,9 @@ function updateLive() {
   if (flow.outside > 0.004) potLine += ` · ${money(flow.outside)} outside pot`;
   const hint = $("payHint");
   if (hint) {
-    hint.innerHTML = flow.outside > 0.004 && flow.fromPot <= 0.004
+    hint.innerHTML = r.entry.ownMoney
+      ? `<span class="tag self">own money</span> ${esc(shortName(holder))} paid personally. The pot doesn't change.`
+      : flow.outside > 0.004 && flow.fromPot <= 0.004
       ? `<span class="tag out">outside pot</span> ${esc([...flow.outsideBy.keys()].map(shortName).join(" & "))} paid from their own pocket. Their wallet goes up; the pot doesn't change.`
       : flow.outside > 0.004
         ? `<span class="tag pot">pot + outside</span> Part from the pot, part from people's own pockets.`
@@ -1192,6 +1243,7 @@ function bind() {
   sheet.addEventListener("change", (ev) => {
     const t = ev.target;
     if (t.tagName === "SELECT" && t.dataset.f) { state.form[t.dataset.f] = t.value; updateLive(); }
+    if (t.matches("[data-own]")) { state.form.ownMoney = t.checked; updateLive(); }
   });
   $("entryForm").addEventListener("submit", (ev) => { ev.preventDefault(); submitForm(false); });
   $("saveAnother").addEventListener("click", () => submitForm(true));

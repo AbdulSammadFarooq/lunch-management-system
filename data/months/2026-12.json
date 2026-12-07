@@ -20,6 +20,14 @@
     ],
     "2026-12-04": [
       { "type": "meal", "title": "Friday Lunch (Pulao Khana)", "paidBy": { "sammad": 1650 }, "for": ["sammad", "rizwan", "junaid"] }
+    ],
+    "2026-12-06": [
+      { "type": "meal", "title": "Wedding Expanses", "paidBy": { "umair": 5140 }, "for": ["sammad", "junaid"], "note": "it includes: Sweet, Fuel and Gana" }
+    ],
+    "2026-12-07": [
+      { "type": "transfer", "title": "Shopping", "from": "sammad", "to": "umair", "amount": 6230, "ownMoney": true },
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 420 }, "shares": { "sammad": 60, "umair": 120, "rizwan": 120, "junaid": 120 } },
+      { "type": "meal", "title": "Breakfast", "paidBy": { "sammad": 100 }, "for": ["umair"] }
     ]
   }
 }

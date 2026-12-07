@@ -133,19 +133,27 @@
     const e = ef.entry;
     const out = { potChange: 0, fromPot: 0, outside: 0, outsideBy: new Map(), holderSelf: 0 };
     if (e.type === "pot" && e.heldBy === holder) out.potChange = ef.total;
+    // ownMoney: the holder used their personal money, not the pot → the pot doesn't move
+    const own = e.ownMoney === true;
     if (e.type === "meal") {
       const ph = ef.paid.get(holder) || 0;
       const sh = ef.shares.get(holder) || 0;
-      out.fromPot = Math.max(0, ph - sh);
-      out.potChange = -out.fromPot;
+      const forOthers = Math.max(0, ph - sh);
       out.holderSelf = Math.min(ph, sh);
+      if (own) {
+        // what the holder covered for others counts as "outside the pot", like anyone else paying
+        if (forOthers > 0) { out.outside += forOthers; out.outsideBy.set(holder, forOthers); }
+      } else {
+        out.fromPot = forOthers;
+        out.potChange = -forOthers;
+      }
       for (const [k, v] of ef.paid) {
         if (k === holder) continue;
         out.outside += v;
         out.outsideBy.set(k, (out.outsideBy.get(k) || 0) + v);
       }
     }
-    if (e.type === "transfer") {
+    if (e.type === "transfer" && !own) {
       if (e.from === holder) out.potChange -= ef.total;
       if (e.to === holder) out.potChange += ef.total;
     }
@@ -265,6 +273,41 @@
       m.dayCount = m.days.size;
     }
 
+    // The pot holder's OWN balance, line by line: wallet change + pot change (pot cash isn't theirs).
+    // Bills paid from the pot and pot money received come out to 0; only their own money moves it.
+    const holderStatement = (() => {
+      const opening = Number(byKey.get(holder)?.openingBalance) || 0;
+      const groups = {
+        before: { label: "Before the pot started", value: 0, count: 0 },
+        ownFood: { label: "Own food that others paid for", value: 0, count: 0 },
+        paidOwn: { label: "Bills paid from own pocket", value: 0, count: 0 },
+        cashGiven: { label: "Cash given from own pocket", value: 0, count: 0 },
+        cashReceived: { label: "Cash received personally", value: 0, count: 0 },
+        charges: { label: "Tax & tip", value: 0, count: 0 },
+        pot: { label: "Pot money & bills paid from the pot", value: 0, count: 0 }
+      };
+      let balance = opening;
+      const rows = (history.get(holder) || []).map((r) => {
+        const e = r.effect.entry;
+        const tracked = !!rolloverFrom && monthKey(e.date) >= rolloverFrom;
+        const potChange = tracked ? r.effect.potChange : 0;
+        const change = r.change + potChange;
+        balance += change;
+        let kind;
+        if (!tracked) kind = "before";
+        else if (Math.abs(change) < EPS) kind = "pot";
+        else if (e.type === "tax" || e.type === "tip") kind = "charges";
+        else if (e.type === "transfer") kind = change > 0 ? "cashGiven" : "cashReceived";
+        else if (e.type === "meal") kind = change > 0 ? "paidOwn" : "ownFood";
+        else kind = "pot";
+        groups[kind].value += change;
+        groups[kind].count++;
+        return { effect: r.effect, change, balance, walletChange: r.change, potChange, kind };
+      });
+      if (rolloverFrom) groups.before.label = `Before the pot started in ${monthLabel(rolloverFrom)}`;
+      return { opening, rows, groups, total: balance };
+    })();
+
     // typical month of food per person (complete months from statsFrom)
     const statsFrom = settings.statsFrom || "";
     let avgKeys = monthList.filter((m) => m.key >= statsFrom && m.key < currentKey && m.food > 0).map((m) => m.key);
@@ -299,6 +342,7 @@
       // cash the holder is keeping for the group right now, and the holder's own personal wallet
       potCash,
       holderPersonal: holderWallet + potCash,
+      holderStatement,
       overall: {
         food: meals.reduce((s, ef) => s + ef.shareTotal, 0),
         meals: meals.length,
@@ -339,7 +383,7 @@
 
   /* ---------- files <-> in-memory ledger ---------- */
 
-  const ENTRY_KEY_ORDER = ["type", "title", "paidBy", "for", "shares", "heldBy", "from", "to", "amount", "charges", "note"];
+  const ENTRY_KEY_ORDER = ["type", "title", "paidBy", "for", "shares", "heldBy", "from", "to", "amount", "charges", "ownMoney", "note"];
 
   function cleanEntryForDisk(entry) {
     const out = {};
@@ -465,6 +509,7 @@
       const clean = { ...cleanEntryForDisk(e), date: e.date, seq: e.seq ?? i, uid: e.uid || `n${i}` };
       clean.title = String(clean.title).trim();
       if (clean.note) clean.note = String(clean.note).trim();
+      if (clean.ownMoney !== true || !["meal", "transfer"].includes(e.type)) delete clean.ownMoney;
       if (e.type === "meal" && e.for) clean.for = [...new Set(e.for)];
       if (e.type === "transfer") clean.amount = Number(e.amount);
       entries.push(clean);

@@ -293,6 +293,15 @@ button { cursor: pointer; }
 .tag.pot { background: var(--accent-soft); color: var(--accent); }
 .tag.out { background: var(--violet-soft); color: var(--violet); }
 .tag.in { background: var(--info-soft); color: var(--info); }
+.tag.self { background: var(--good-soft); color: var(--good); }
+
+/* "holder used personal money" switch in the add form */
+.own-toggle { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border: 1.5px dashed var(--line-2); background: var(--card-2); cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.own-toggle[hidden] { display: none; }
+.own-toggle input { width: 20px; height: 20px; margin-top: 1px; flex: none; accent-color: var(--good); }
+.own-toggle b { display: block; font-size: 14px; }
+.own-toggle small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.own-toggle:has(input:checked) { border-style: solid; border-color: var(--good); background: var(--good-soft); }
 
 /* stat tiles */
 .tile { display: flex; flex-direction: column; gap: 4px; }
@@ -559,6 +568,13 @@ tr.current td:first-child::after { content: "now"; margin-left: 8px; font-size: 
 .st-row small { display: block; color: var(--faint); font-size: 12px; }
 .st-row .bal { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 86px; text-align: right; font-size: 12.5px; }
 .st-row b { font-variant-numeric: tabular-nums; min-width: 80px; text-align: right; }
+.own-details { margin-top: 10px; }
+.own-details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); padding: 6px 0; }
+.own-details[open] summary { margin-bottom: 4px; }
+.st-row.pot-row, .st-row.muted-row { opacity: 0.6; }
+.statement.flow .st-row.total { border-bottom: 0; border-top: 2px solid var(--line-2); margin-top: 2px; font-size: 14.5px; }
+.statement.flow .st-row.total b { font-family: var(--display); font-size: 18px; }
+
 
 /* ============ people admin ============ */
 .admin-row { display: grid; grid-template-columns: auto 1.4fr 1fr auto auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
