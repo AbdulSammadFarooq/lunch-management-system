@@ -31,7 +31,8 @@
       { "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "rizwan": 7000 } },
       { "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "junaid": 500 } },
       { "type": "meal", "title": "Tea", "paidBy": { "sammad": 400 }, "for": ["sammad", "umair", "junaid"] },
-      { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 150 }, "for": ["umair", "rizwan", "junaid"] }
+      { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 150 }, "for": ["umair", "rizwan", "junaid"] },
+      { "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "junaid": 5500 } }
     ]
   }
 }
