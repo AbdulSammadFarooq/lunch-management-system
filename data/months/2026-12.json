@@ -33,6 +33,10 @@
       { "type": "meal", "title": "Tea", "paidBy": { "sammad": 400 }, "for": ["sammad", "umair", "junaid"] },
       { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 150 }, "for": ["umair", "rizwan", "junaid"] },
       { "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "junaid": 5500 } }
+    ],
+    "2026-12-08": [
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 330 }, "shares": { "sammad": 30, "umair": 60, "rizwan": 120, "junaid": 120 } },
+      { "type": "meal", "title": "Tea", "paidBy": { "sammad": 480 }, "for": ["umair", "rizwan", "junaid"] }
     ]
   }
 }
