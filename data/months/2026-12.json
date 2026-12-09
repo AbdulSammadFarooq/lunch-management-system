@@ -37,6 +37,11 @@
     "2026-12-08": [
       { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 330 }, "shares": { "sammad": 30, "umair": 60, "rizwan": 120, "junaid": 120 } },
       { "type": "meal", "title": "Tea", "paidBy": { "sammad": 480 }, "for": ["umair", "rizwan", "junaid"] }
+    ],
+    "2026-12-09": [
+      { "type": "meal", "title": "Breakfast", "paidBy": { "sammad": 150 }, "for": ["umair"] },
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 660 }, "shares": { "sammad": 60, "umair": 200, "rizwan": 200, "junaid": 200 } },
+      { "type": "meal", "title": "Tea", "paidBy": { "sammad": 700 }, "for": ["sammad", "umair", "rizwan", "junaid"] }
     ]
   }
 }
