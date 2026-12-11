@@ -12,6 +12,7 @@
  *   meal      { type, title, paidBy:{key:amt}, for:[keys] }            equal split
  *             { type, title, paidBy:{key:amt}, shares:{key:amt} }      custom split
  *   pot       { type, title, heldBy:key, from:{key:amt} }              cash handed to the pot holder
+ *   other     same shape as meal                                       a shared cost that isn't food (shopping, gifts…)
  *   transfer  { type, title, from:key, to:key, amount }                cash between two people, not food
  *   tax / tip { type, title, charges:{key:amt} }                       taken off wallets, not food
  *   Any entry may also have  note: "free text".
@@ -24,7 +25,9 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.LunchLedger = api;
 })(typeof window !== "undefined" ? window : globalThis, function () {
-  const TYPES = ["meal", "pot", "transfer", "tax", "tip"];
+  const TYPES = ["meal", "other", "pot", "transfer", "tax", "tip"]; // OTHER_TYPE_PATCHED
+  /** meal and other are both "someone paid, split among people"; only meal counts as food. */
+  const isSplit = (type) => type === "meal" || type === "other";
   const EPS = 0.009;
 
   /* ---------- small helpers ---------- */
@@ -93,7 +96,8 @@
     let paid = new Map();
     let shares = new Map();
     switch (entry.type) {
-      case "meal": {
+      case "meal":
+      case "other": {
         paid = toMap(entry.paidBy);
         if (entry.shares) {
           shares = toMap(entry.shares);
@@ -135,7 +139,7 @@
     if (e.type === "pot" && e.heldBy === holder) out.potChange = ef.total;
     // ownMoney: the holder used their personal money, not the pot → the pot doesn't move
     const own = e.ownMoney === true;
-    if (e.type === "meal") {
+    if (isSplit(e.type)) {
       const ph = ef.paid.get(holder) || 0;
       const sh = ef.shares.get(holder) || 0;
       const forOthers = Math.max(0, ph - sh);
@@ -199,6 +203,7 @@
           foodBy: new Map(), taxBy: new Map(), tipBy: new Map(), collectedBy: new Map(),
           paidBy: new Map(), days: new Set(),
           // real cash in the pot held by the budget holder
+          other: 0, otherBy: new Map(),
           potIn: 0, potOut: 0, mealFromPot: 0, outside: 0, outsideBy: new Map(), holderSelf: 0
         });
       }
@@ -233,6 +238,10 @@
         const by = t === "tax" ? m.taxBy : m.tipBy;
         for (const [k, v] of ef.shares) by.set(k, (by.get(k) || 0) + v);
         continue;
+      }
+      if (t === "other") {
+        m.other += ef.shareTotal;
+        for (const [k, v] of ef.shares) m.otherBy.set(k, (m.otherBy.get(k) || 0) + v);
       }
       // meals and transfers both draw on the pot (same rule as the original book)
       m.consumed += ef.shareTotal;
@@ -298,7 +307,7 @@
         else if (Math.abs(change) < EPS) kind = "pot";
         else if (e.type === "tax" || e.type === "tip") kind = "charges";
         else if (e.type === "transfer") kind = change > 0 ? "cashGiven" : "cashReceived";
-        else if (e.type === "meal") kind = change > 0 ? "paidOwn" : "ownFood";
+        else if (isSplit(e.type)) kind = change > 0 ? "paidOwn" : "ownFood";
         else kind = "pot";
         groups[kind].value += change;
         groups[kind].count++;
@@ -490,7 +499,7 @@
       if (!String(e.title || "").trim()) return errors.push(`The entry on ${e.date} needs a title.`);
       if (!TYPES.includes(e.type)) return errors.push(`${where} has an unknown type "${e.type}".`);
       let err = "";
-      if (e.type === "meal") {
+      if (isSplit(e.type)) {
         err = amountMap(e.paidBy, "Paid by", false);
         if (!err && e.shares) err = amountMap(e.shares, "Shares", true);
         else if (!err && (!Array.isArray(e.for) || !e.for.length)) err = "Pick who ate.";
@@ -509,8 +518,8 @@
       const clean = { ...cleanEntryForDisk(e), date: e.date, seq: e.seq ?? i, uid: e.uid || `n${i}` };
       clean.title = String(clean.title).trim();
       if (clean.note) clean.note = String(clean.note).trim();
-      if (clean.ownMoney !== true || !["meal", "transfer"].includes(e.type)) delete clean.ownMoney;
-      if (e.type === "meal" && e.for) clean.for = [...new Set(e.for)];
+      if (clean.ownMoney !== true || !["meal", "other", "transfer"].includes(e.type)) delete clean.ownMoney;
+      if (isSplit(e.type) && e.for) clean.for = [...new Set(e.for)];
       if (e.type === "transfer") clean.amount = Number(e.amount);
       entries.push(clean);
     });
@@ -528,7 +537,7 @@
 
   /** Warnings that don't block saving (e.g. custom shares not adding up). */
   function warningsFor(entry) {
-    if (entry.type === "meal" && entry.shares) {
+    if (isSplit(entry.type) && entry.shares) {
       const diff = sumValues(entry.shares) - sumValues(entry.paidBy);
       if (Math.abs(diff) > 0.5) return [`Shares add up to ${round2(sumValues(entry.shares))} but ${round2(sumValues(entry.paidBy))} was paid (difference ${round2(diff)}).`];
     }
@@ -536,7 +545,7 @@
   }
 
   return {
-    TYPES, EPS, round2, sumValues, monthKey, monthLabel, todayISO, formatMoney,
+    TYPES, isSplit, EPS, round2, sumValues, monthKey, monthLabel, todayISO, formatMoney,
     makePersonKey, effectOf, potFlow, participants, compute, settlePlan,
     assemble, disassemble, stringifyMonth, stringifyBook, validate, warningsFor
   };

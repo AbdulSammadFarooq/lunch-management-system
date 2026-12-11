@@ -316,6 +316,7 @@ button { cursor: pointer; }
 .tone-info { background: var(--info-soft); color: var(--info); }
 .tone-warn { background: var(--warn-soft); color: var(--warn); }
 .tone-violet { background: var(--violet-soft); color: var(--violet); }
+.tone-other { background: rgba(20, 184, 166, 0.14); color: #14b8a6; }
 
 /* ============ avatars ============ */
 .avatar {
@@ -510,7 +511,7 @@ tr.current td:first-child::after { content: "now"; margin-left: 8px; font-size: 
 .form-error { color: var(--bad); background: var(--bad-soft); padding: 8px 12px; border-radius: 10px; font-size: 13.5px; margin-bottom: 10px; animation: shake 0.4s; }
 @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 
-.types { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.types { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .type-opt {
   display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 14px;
   border: 1.5px solid var(--line-2); background: var(--card-2); font-size: 13px; font-weight: 600; color: var(--muted);
@@ -694,7 +695,7 @@ tr.current td:first-child::after { content: "now"; margin-left: 8px; font-size: 
   @keyframes sheetUp { from { transform: translateY(100%); } }
   .sheet.closing .sheet-panel { animation: sheetDown 0.25s ease both; }
   @keyframes sheetDown { to { transform: translateY(100%); } }
-  .types { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .types { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .type-opt { font-size: 11px; padding: 10px 2px; }
   .form-grid { grid-template-columns: 1fr; }
   .amount-row { grid-template-columns: auto 1fr 110px; }

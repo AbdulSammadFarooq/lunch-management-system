@@ -53,11 +53,12 @@ The installed app is **view-only**, like the shared page. Keep adding entries on
 
 Files: `manifest.webmanifest` (name, colours, icons), `sw.js` (offline cache), `pwa.js` (install pop-up), `icons/` (home-screen icons).
 
-## The five kinds of entry
+## The six kinds of entry
 
 | Type | When to use it | Effect |
 |---|---|---|
 | **Meal** | Someone paid for food | Payer goes **up** by what they paid; everyone who ate goes **down** by their share |
+| **Other** | Someone paid for something that isn't food (shopping, gifts, fuel) | Same as a meal, but not counted in food totals |
 | **Pot money** | People hand cash to the pot holder | Each giver goes up; the holder goes down by the total, because they now hold the cash. The month's pot goes up |
 | **Transfer** | Cash passed between two people and it wasn't food | Giver goes up, receiver goes down |
 | **Tax / Tip** | Extra charge on some wallets | Those wallets go down. Not food, and the pot is unchanged |
@@ -133,6 +134,7 @@ The data is split by month, for three reasons:
 |---|---|
 | Meal, equal split | `{ "type": "meal", "title": "Lunch", "paidBy": { "sammad": 700 }, "for": ["sammad", "umair"] }` |
 | Meal, custom split | `{ "type": "meal", "title": "Lunch", "paidBy": { "sammad": 520 }, "shares": { "sammad": 115, "umair": 60 } }` |
+| Other (not food) | `{ "type": "other", "title": "Shopping", "paidBy": { "umair": 900 }, "for": ["sammad", "umair"] }` |
 | Pot money | `{ "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "umair": 5000, "rizwan": 3000 } }` |
 | Transfer | `{ "type": "transfer", "title": "Exchange", "from": "kashif", "to": "sammad", "amount": 400 }` |
 | Tax / Tip | `{ "type": "tax", "title": "Tax", "charges": { "umair": 30, "junaid": 30 } }` |

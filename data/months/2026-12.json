@@ -46,7 +46,12 @@
     "2026-12-10": [
       { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 50 }, "for": ["rizwan"] },
       { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 350 }, "shares": { "sammad": 60, "umair": 60, "rizwan": 115, "junaid": 115 } },
-      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 1.67 }, "for": ["kashif"] }
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 1.67 }, "for": ["kashif"] },
+      { "type": "other", "title": "Yango Drive", "paidBy": { "sammad": 950 }, "shares": { "sammad": 350, "umair": 350, "junaid": 250 } }
+    ],
+    "2026-12-11": [
+      { "type": "meal", "title": "Breakfast", "paidBy": { "sammad": 170 }, "for": ["umair"] },
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 1570 }, "for": ["sammad", "rizwan", "junaid"] }
     ]
   }
 }

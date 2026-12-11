@@ -18,12 +18,13 @@ const state = {
 
 const TYPE_META = {
   meal: { label: "Meal", icon: "meal", tone: "tone-accent", help: "Someone paid for food. Split it equally, or type each person's share." },
+  other: { label: "Other", icon: "bag", tone: "tone-other", help: "Someone paid for something that isn't food (shopping, gifts, fuel…). Split like a meal, but not counted as food." }, // OTHER_TYPE_PATCHED
   pot: { label: "Pot money", icon: "pot", tone: "tone-info", help: "People hand cash to the pot holder. Each giver goes up; the holder goes down because they now hold the cash." },
   transfer: { label: "Transfer", icon: "transfer", tone: "tone-violet", help: "Cash moved from one person to another. Not counted as food." },
   tax: { label: "Tax", icon: "tax", tone: "tone-warn", help: "An extra charge taken off the wallets you choose. Not food." },
   tip: { label: "Tip", icon: "tip", tone: "tone-good", help: "A tip taken off the wallets you choose. Not food." }
 };
-const DEFAULT_TITLE = { meal: "Lunch", pot: "Funding", transfer: "Exchange", tax: "Tax", tip: "Tip" };
+const DEFAULT_TITLE = { meal: "Lunch", other: "Other", pot: "Funding", transfer: "Exchange", tax: "Tax", tip: "Tip" };
 const GENERIC = new Set(["muhammad", "mohammad", "abdul", "syed", "m"]);
 
 /* ============ helpers ============ */
@@ -177,7 +178,7 @@ function describe(e) {
   let line = "";
   let amount = ef.total;
   let small = "";
-  if (e.type === "meal") {
+  if (L.isSplit(e.type)) {
     const payers = Object.keys(e.paidBy);
     const n = ef.shares.size;
     line = `Paid by ${payers.map(shortName).join(" & ")} · ${plural(n, "person", "people")}`;
@@ -197,7 +198,7 @@ function describe(e) {
 
 /** Is the pot holder the payer (meal) or the giver/receiver (transfer)? Only then "own money" matters. */
 function involvesHolder(e, holder) {
-  if (e.type === "meal") return Object.prototype.hasOwnProperty.call(e.paidBy || {}, holder);
+  if (L.isSplit(e.type)) return Object.prototype.hasOwnProperty.call(e.paidBy || {}, holder);
   if (e.type === "transfer") return e.from === holder || e.to === holder;
   return false;
 }
@@ -209,7 +210,7 @@ function potTag(e) {
   if (e.type === "pot") return e.heldBy === holder ? `<span class="tag in">into pot</span>` : "";
   if (e.ownMoney && involvesHolder(e, holder)) return `<span class="tag self">own money</span>`;
   if (e.type === "transfer") return f.potChange > 0 ? `<span class="tag in">into pot</span>` : f.potChange < 0 ? `<span class="tag pot">from pot</span>` : `<span class="tag out">outside pot</span>`;
-  if (e.type !== "meal") return "";
+  if (!L.isSplit(e.type)) return "";
   if (f.fromPot > 0.004 && f.outside > 0.004) return `<span class="tag pot">pot + outside</span>`;
   if (f.outside > 0.004) return `<span class="tag out">outside pot</span>`;
   if (f.fromPot > 0.004) return `<span class="tag pot">from pot</span>`;
@@ -227,7 +228,7 @@ function changeChips(ef) {
 function entryCard(e, i = 0) {
   const d = describe(e);
   const warn = L.warningsFor(e);
-  const zeroShares = e.type === "meal" && e.shares ? Object.entries(e.shares).filter(([, v]) => !v).map(([k]) => shortName(k)) : [];
+  const zeroShares = L.isSplit(e.type) && e.shares ? Object.entries(e.shares).filter(([, v]) => !v).map(([k]) => shortName(k)) : [];
   return `
   <article class="entry" data-uid="${esc(e.uid)}" style="--i:${Math.min(i, 12)}">
     <div class="entry-main" data-toggle>
@@ -525,7 +526,7 @@ function renderActivity(root) {
       <select id="fPerson" class="input" style="width:auto"><option value="all">Everyone</option>${v.people.map((p) => `<option value="${esc(p.id)}" ${f.person === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
       <select id="fMonth" class="input" style="width:auto"><option value="all">All months</option>${months.map((m) => `<option value="${m}" ${f.month === m ? "selected" : ""}>${L.monthLabel(m)}</option>`).join("")}</select>
     </div>
-    <div class="chips" style="margin:-4px 0 18px">${typeChip("all", "All")}${typeChip("meal", "Meals", "meal")}${typeChip("pot", "Pot", "pot")}${typeChip("transfer", "Transfers", "transfer")}${typeChip("extra", "Tax & tip", "tax")}</div>
+    <div class="chips" style="margin:-4px 0 18px">${typeChip("all", "All")}${typeChip("meal", "Meals", "meal")}${typeChip("other", "Other", "bag")}${typeChip("pot", "Pot", "pot")}${typeChip("transfer", "Transfers", "transfer")}${typeChip("extra", "Tax & tip", "tax")}</div>
     <div id="activityList"></div>`;
   renderActivityList();
 }
@@ -753,7 +754,7 @@ function formFromEntry(e) {
   const f = blankForm(e.type);
   Object.assign(f, { date: e.date, title: e.title, note: e.note || "", ownMoney: e.ownMoney === true });
   const str = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, String(v)]));
-  if (e.type === "meal") {
+  if (L.isSplit(e.type)) {
     const payers = Object.keys(e.paidBy);
     f.multiPay = payers.length > 1;
     f.payer = payers[0];
@@ -791,7 +792,7 @@ function openForm(form, editingUid = null) {
   document.body.style.overflow = "hidden";
   renderForm();
   setTimeout(() => {
-    const target = form.type === "meal" ? $("sheetBody").querySelector('[data-f="total"]') : $("sheetBody").querySelector("input[data-amt], [data-f='amount']");
+    const target = L.isSplit(form.type) ? $("sheetBody").querySelector('[data-f="total"]') : $("sheetBody").querySelector("input[data-amt], [data-f='amount']");
     if (target && !editingUid && window.innerWidth > 760) target.focus();
   }, 350);
 }
@@ -805,7 +806,7 @@ function closeForm() {
 }
 
 function titleSuggestions(type) {
-  const base = { meal: ["Lunch", "Snacks", "Breakfast", "Tea"], pot: ["Funding"], transfer: ["Exchange"], tax: ["Tax"], tip: ["Tip"] }[type];
+  const base = { meal: ["Lunch", "Snacks", "Breakfast", "Tea"], other: ["Shopping", "Gift", "Fuel"], pot: ["Funding"], transfer: ["Exchange"], tax: ["Tax"], tip: ["Tip"] }[type];
   const counts = new Map();
   for (const e of state.ledger.entries) if (e.type === type) counts.set(e.title, (counts.get(e.title) || 0) + 1);
   const recent = [...counts].sort((a, b) => b[1] - a[1]).map(([t]) => t);
@@ -842,7 +843,7 @@ function renderForm() {
       ${titleSuggestions(f.type).map((s) => `<button type="button" class="chip ${f.title === s ? "on accent" : ""}" data-title="${esc(s)}">${esc(s)}</button>`).join("")}
     </div>`;
 
-  if (f.type === "meal") {
+  if (L.isSplit(f.type)) {
     const eaters = ppl.filter((p) => f.eaters.includes(p.id));
     body += `
     <div>
@@ -855,7 +856,7 @@ function renderForm() {
       <p id="payHint" class="muted" style="font-size:13px;margin-top:8px"></p>
     </div>
     <div>
-      <div class="section-title"><span class="label">Who ate? <span class="faint">(${f.eaters.length})</span></span>
+      <div class="section-title"><span class="label">${f.type === "other" ? "Who shares it?" : "Who ate?"} <span class="faint">(${f.eaters.length})</span></span>
         <span class="row"><button type="button" class="btn small ghost" data-act="everyone">Everyone</button><button type="button" class="btn small ghost" data-act="same">Same as last ${esc(f.title || "meal")}</button><button type="button" class="btn small ghost" data-act="none">Clear</button></span></div>
       ${pickButtons(ppl, f.eaters, "data-eater")}
     </div>
@@ -889,7 +890,7 @@ function renderForm() {
   }
 
   body += `
-    ${f.type === "meal" || f.type === "transfer" ? `<label class="own-toggle" id="ownToggle" hidden>
+    ${L.isSplit(f.type) || f.type === "transfer" ? `<label class="own-toggle" id="ownToggle" hidden>
       <input type="checkbox" data-own ${f.ownMoney ? "checked" : ""}>
       <span><b>${esc(shortName(state.view.holder))} used personal money</b><small>Not the pot money. The pot stays the same, and ${esc(shortName(state.view.holder))}'s own balance goes up.</small></span>
     </label>` : ""}
@@ -917,7 +918,7 @@ function entryFromForm(strict) {
     return { out };
   };
 
-  if (f.type === "meal") {
+  if (L.isSplit(f.type)) {
     let paidBy;
     if (f.multiPay) {
       const r = amounts(f.payers);
@@ -968,7 +969,7 @@ function updateLive() {
   const f = state.form;
   if (!f) return;
   // equal line / remaining / pot total
-  if (f.type === "meal") {
+  if (L.isSplit(f.type)) {
     const paid = f.multiPay ? Object.values(f.payers).reduce((s, v) => s + (evalAmount(v) || 0), 0) : evalAmount(f.total) || 0;
     const eq = $("equalLine");
     if (eq) eq.innerHTML = f.eaters.length && paid ? `Each of the ${f.eaters.length} pays <b>${money(paid / f.eaters.length)}</b>` : "Type the bill and pick who ate.";
