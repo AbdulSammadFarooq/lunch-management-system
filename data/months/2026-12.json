@@ -52,6 +52,9 @@
     "2026-12-11": [
       { "type": "meal", "title": "Breakfast", "paidBy": { "sammad": 170 }, "for": ["umair"] },
       { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 1570 }, "for": ["sammad", "umair", "junaid"] }
+    ],
+    "2026-12-14": [
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 440 }, "shares": { "sammad": 60, "umair": 126.66, "rizwan": 126.66, "junaid": 126.66 } }
     ]
   }
 }
