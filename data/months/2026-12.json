@@ -51,7 +51,7 @@
     ],
     "2026-12-11": [
       { "type": "meal", "title": "Breakfast", "paidBy": { "sammad": 170 }, "for": ["umair"] },
-      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 1570 }, "for": ["sammad", "rizwan", "junaid"] }
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 1570 }, "for": ["sammad", "umair", "junaid"] }
     ]
   }
 }
