@@ -64,6 +64,10 @@
     "2026-12-16": [
       { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 830 }, "for": ["umair", "rizwan", "junaid"] },
       { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 210 }, "for": ["sammad", "umair", "rizwan", "junaid"] }
+    ],
+    "2026-12-17": [
+      { "type": "meal", "title": "Tea", "paidBy": { "umair": 480 }, "for": ["umair", "rizwan", "junaid"], "note": "Basit sent 160 in umair easypaisa. Basit is not in the sheet." },
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 470 }, "shares": { "sammad": 70, "rizwan": 290, "junaid": 110 }, "note": "60" }
     ]
   }
 }
