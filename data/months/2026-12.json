@@ -68,6 +68,9 @@
     "2026-12-17": [
       { "type": "meal", "title": "Tea", "paidBy": { "umair": 480 }, "for": ["umair", "rizwan", "junaid"], "note": "Basit sent 160 in umair easypaisa. Basit is not in the sheet." },
       { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 470 }, "shares": { "sammad": 70, "rizwan": 290, "junaid": 110 }, "note": "60" }
+    ],
+    "2026-12-18": [
+      { "type": "meal", "title": "Friday Lunch (Pulao Khana)", "paidBy": { "sammad": 1480 }, "for": ["sammad", "umair", "rizwan", "junaid"] }
     ]
   }
 }
