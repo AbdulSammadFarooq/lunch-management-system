@@ -70,7 +70,12 @@
       { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 470 }, "shares": { "sammad": 70, "rizwan": 290, "junaid": 110 }, "note": "60" }
     ],
     "2026-12-18": [
-      { "type": "meal", "title": "Friday Lunch (Pulao Khana)", "paidBy": { "sammad": 1480 }, "for": ["sammad", "umair", "rizwan", "junaid"] }
+      { "type": "meal", "title": "Friday Lunch (Pulao Khana)", "paidBy": { "sammad": 1480 }, "for": ["sammad", "umair", "rizwan", "junaid"] },
+      { "type": "meal", "title": "Fish", "paidBy": { "sammad": 1 }, "for": ["sammad", "rizwan", "junaid"] },
+      { "type": "meal", "title": "Fish", "paidBy": { "sammad": 5072 }, "for": ["sammad", "umair", "rizwan", "junaid"] }
+    ],
+    "2026-12-19": [
+      { "type": "meal", "title": "CPC Lunch", "paidBy": { "sammad": 750 }, "for": ["sammad", "umair", "rizwan"] }
     ]
   }
 }
