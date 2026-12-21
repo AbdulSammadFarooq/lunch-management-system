@@ -305,7 +305,7 @@ function renderOverview(root) {
     : `<span ${countAttr(c.potLeft)}>${money(c.potLeft)}</span> left in the pot`;
   const sub = over
     ? `${holderShort} has paid more from the pot than was collected. Time to collect pot money.`
-    : `This is the cash ${holderShort} is holding for the group.${c.daysLeft ? ` About ${money(c.dailyRoom)} a day for the ${plural(c.daysLeft, "day")} left.` : ""}`;
+    : `The group's cash that ${holderShort} is holding. It's already taken off ${holderShort}'s wallet below.${c.daysLeft ? ` About ${money(c.dailyRoom)} a day for the ${plural(c.daysLeft, "day")} left.` : ""}`;
 
   root.innerHTML = `
     <div class="stack">
@@ -343,10 +343,11 @@ function renderOverview(root) {
       <div class="grid two">
         <section class="card reveal">
           <div class="card-head">
-            <div><h3>Wallets</h3><p>Tap a name to see how it was worked out</p></div>
+            <div><h3>Wallets</h3><p>Green: the group owes them. Red: they should pay in. Tap a name for details.</p></div>
             <div class="legend"><span><i style="background:var(--good)"></i>Gets back</span><span><i style="background:var(--bad)"></i>Owes</span></div>
           </div>
           ${walletList()}
+          ${walletMath()}
         </section>
         <div class="stack">
           <section class="card reveal" style="--i:1">
@@ -445,6 +446,30 @@ function holderSplit() {
   </div>`;
 }
 
+/** Plain-language box under Wallets: why the pot holder can be positive while the pot still has cash. WALLET_MATH_PATCHED */
+function walletMath() {
+  const v = state.view;
+  const name = esc(shortName(v.holder));
+  const own = v.holderStatement.total;
+  const wallet = v.balances.get(v.holder) || 0;
+  const pot = v.potCash;
+  // the single entry that pushed the holder's own money up the most (e.g. cash paid from own pocket)
+  const top = v.holderStatement.rows.filter((r) => r.change > L.EPS).sort((a, b) => b.change - a.change)[0];
+  const why = own > L.EPS && top
+    ? `${name} is owed money personally, mostly <b>${esc(top.effect.entry.title)}</b> on ${fmtDate(top.effect.entry.date, { day: "numeric", month: "short" })} (${money(top.change, true)} from own pocket).`
+    : own < -L.EPS ? `${name} has eaten more than ${name} has paid personally.` : "";
+  const cls = (x) => (x > L.EPS ? "good" : x < -L.EPS ? "bad" : "");
+  return `<div class="wallet-math">
+    <p class="wm-title">How ${name}'s number works</p>
+    <div class="wm-rows">
+      <div><span>Own money <small>owed to ${name} personally</small></span><b class="${cls(own)}">${money(own, true)}</b></div>
+      <div><span>− Pot cash held <small>group money with ${name}</small></span><b>${money(-pot, true)}</b></div>
+      <div class="wm-total"><span>= Wallet <small>shown in the list above</small></span><b class="${cls(wallet)}">${money(wallet, true)}</b></div>
+    </div>
+    <p class="wm-note">The pot cash belongs to everyone, so it's taken off ${name}'s wallet. ${why}</p>
+  </div>`;
+}
+
 function walletRows() {
   const v = state.view;
   return v.people
@@ -461,7 +486,7 @@ function walletList() {
     const food = v.current.foodBy.get(r.p.id) || 0;
     const usual = v.averageFood.get(r.p.id) || 0;
     const note = r.p.id === v.holder
-      ? `holds ${money(v.potCash)} pot cash (included)`
+      ? `own ${money(v.holderStatement.total, true)} − pot cash ${money(v.potCash)}`
       : [food > L.EPS ? `ate ${money(food)} this month` : "", usual > L.EPS && !v.averageIsCurrentOnly ? `usually ${money(usual)}/month` : ""].filter(Boolean).join(" · ");
     const status = r.bal > L.EPS ? ["good", "gets back"] : r.bal < -L.EPS ? ["bad", "owes"] : ["faint", "settled"];
     const w = (Math.abs(r.bal) / max) * 50;

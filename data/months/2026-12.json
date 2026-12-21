@@ -76,6 +76,9 @@
     ],
     "2026-12-19": [
       { "type": "meal", "title": "CPC Lunch", "paidBy": { "sammad": 750 }, "for": ["sammad", "umair", "rizwan"] }
+    ],
+    "2026-12-21": [
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 450 }, "shares": { "sammad": 130, "wajahat": 130, "umair": 60, "rizwan": 130 } }
     ]
   }
 }
