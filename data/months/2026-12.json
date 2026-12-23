@@ -84,6 +84,10 @@
     "2026-12-22": [
       { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 450 }, "shares": { "sammad": 60, "wajahat": 130, "rizwan": 130, "junaid": 130 } },
       { "type": "pot", "title": "Funding", "heldBy": "sammad", "from": { "junaid": 2000 } }
+    ],
+    "2026-12-23": [
+      { "type": "meal", "title": "Breakfast", "paidBy": { "sammad": 300 }, "for": ["wajahat", "umair"] },
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 400 }, "shares": { "sammad": 60, "wajahat": 93.33, "umair": 60, "rizwan": 93.33, "junaid": 93.33 } }
     ]
   }
 }
