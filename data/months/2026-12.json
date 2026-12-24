@@ -89,6 +89,10 @@
       { "type": "meal", "title": "Breakfast", "paidBy": { "sammad": 300 }, "for": ["wajahat", "umair"] },
       { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 400 }, "shares": { "sammad": 60, "wajahat": 93.33, "umair": 60, "rizwan": 93.33, "junaid": 93.33 } },
       { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 150 }, "for": ["wajahat", "umair", "rizwan"] }
+    ],
+    "2026-12-24": [
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 870 }, "for": ["wajahat", "umair", "rizwan", "junaid"] },
+      { "type": "meal", "title": "Tea", "paidBy": { "junaid": 333.32 }, "for": ["umair", "rizwan"] }
     ]
   }
 }
