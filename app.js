@@ -288,48 +288,136 @@ function setTab(tab) {
   if (changed) window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
 }
 
+/* ============ pot card (3D) ============ */
+/** Works out which situation the pot is in, so every case gets its own colour, message, jar level and main button.
+    POT3D_PATCHED */
+function potState(v, c) {
+  const start = c.potCarried + c.potIn;            // cash available this month
+  const left = c.potLeft;
+  const fill = start > L.EPS ? clamp(left / start, 0, 1) : 0;
+  const lastsDays = c.daysOfPot != null && c.daysOfPot > 0 ? Math.floor(c.daysOfPot) : null;
+  const runsOut = lastsDays != null && c.dayOfMonth >= 5 && lastsDays < c.daysLeft;
+  let key;
+  if (!c.potTracked) key = "none";                                  // the pot was never started
+  else if (left < -L.EPS) key = "over";                             // spent more than collected
+  else if (start <= L.EPS && c.potOut <= L.EPS) key = "fresh";      // new month, nothing collected yet
+  else if (left <= L.EPS) key = "empty";                            // exactly used up
+  else if (fill < 0.2 || runsOut) key = "low";                      // running low
+  else key = "ok";
+  // colour level: full → healthy → half → low → empty / short
+  const tone = key === "ok" ? (fill >= 0.6 ? "full" : fill >= 0.35 ? "good" : "half") : key;
+  return { key, tone, start, left, fill, lastsDays, runsOut };
+}
+
+function potHero(v, c) {
+  const st = potState(v, c);
+  const who = esc(shortName(v.holder));
+  const pct = Math.round(st.fill * 100);
+  const amt = (x) => `<span ${countAttr(x)}>${money(x)}</span>`;
+  const daily = c.daysLeft > 0 && st.left > L.EPS ? ` About <b>${money(c.dailyRoom)}</b> a day for the ${plural(c.daysLeft, "day")} left.` : "";
+  const T = {
+    ok:    { head: `${amt(st.left)} left in the pot`, sub: `The group's cash that ${who} is holding. It's already taken off ${who}'s wallet below.${daily}`,
+             top: "Left", big: `${pct}%`, small: `of ${money(st.start)}` },
+    low:   { head: `Only ${amt(st.left)} left`, sub: st.runsOut
+               ? `At this pace the pot lasts about ${plural(Math.max(st.lastsDays, 1), "day")}, but ${plural(c.daysLeft, "day")} are left. Time to collect pot money.`
+               : `Only ${pct}% of this month's pot is left. Collect pot money soon.${daily}`,
+             top: "Left", big: `${pct}%`, small: `of ${money(st.start)}` },
+    empty: { head: "The pot is empty", sub: `Everything collected this month has been spent. Collect pot money before the next lunch.`,
+             top: "Left", big: "0%", small: `${money(st.start)} used` },
+    over:  { head: `Pot is short by ${amt(-st.left)}`, sub: `${who} has paid more from the pot than was collected. Time to collect pot money.`,
+             top: "Short", big: money(-st.left), small: "over the pot" },
+    fresh: { head: `No pot money yet for ${esc(c.label)}`, sub: `When people hand cash to ${who}, add it with <b>Pot money</b>. The jar fills up.`,
+             top: "Pot", big: "Empty", small: "nothing collected" },
+    none:  { head: "The pot hasn't started", sub: `When people hand cash to ${who}, add it with <b>Pot money</b> to start tracking the pot.`,
+             top: "Pot", big: "Empty", small: "not started" }
+  }[st.key];
+  const needsCash = ["low", "empty", "over", "fresh", "none"].includes(st.key);
+  const actions = state.canSave
+    ? (needsCash
+        ? `<button class="btn" type="button" data-open-form="pot">${icon("pot")} Collect pot money</button><button class="btn ghost" type="button" data-open-form="meal">${icon("plus")} Add expense</button>`
+        : `<button class="btn" type="button" data-open-form="meal">${icon("plus")} Add expense</button><button class="btn ghost" type="button" data-open-form="pot">${icon("pot")} Pot money</button>`)
+    : "";
+  const wave = `<path d="M0 10 Q25 2 50 10 T100 10 T150 10 T200 10 V24 H0z"/>`;
+  return `<div class="hero-stage reveal">
+    <section class="hero s-${st.key} t-${st.tone}">
+      <span class="hero-glare" aria-hidden="true"></span>
+      <div class="pot3d" style="--fill:${st.fill.toFixed(3)}" role="img" aria-label="${esc(T.top)} ${esc(T.big)} ${esc(T.small)}">
+        <div class="pot-shadow"></div>
+        <div class="pot-lid"><i></i></div>
+        <div class="pot-jar">
+          <div class="pot-liquid">
+            <svg class="wave w1" viewBox="0 0 200 24" preserveAspectRatio="none">${wave}</svg>
+            <svg class="wave w2" viewBox="0 0 200 24" preserveAspectRatio="none">${wave}</svg>
+            <i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i>
+          </div>
+          <div class="pot-glass"></div>
+          <div class="pot-label ${T.big.length > 6 ? "long" : ""}"><small>${T.top}</small><strong>${T.big}</strong><span>${T.small}</span></div>
+        </div>
+      </div>
+      <div class="hero-copy">
+        <h2>${esc(c.label)} pot <span class="hero-chip">held by ${esc(v.holderName)}</span></h2>
+        <p class="headline">${T.head}</p>
+        <p class="sub">${T.sub}</p>
+        ${st.key === "none" ? "" : `<div class="hero-stats">
+          <div class="hero-stat"><small>From last month</small><strong ${countAttr(c.potCarried, { signed: true })}>${money(c.potCarried, true)}</strong></div>
+          <div class="hero-stat"><small>+ Collected</small><strong ${countAttr(c.potIn)}>${money(c.potIn)}</strong></div>
+          <div class="hero-stat"><small>− Paid from pot</small><strong ${countAttr(c.potOut)}>${money(c.potOut)}</strong></div>
+          <div class="hero-stat key"><small>= Left</small><strong ${countAttr(c.potLeft, { signed: c.potLeft < 0 })}>${money(c.potLeft, c.potLeft < 0)}</strong></div>
+        </div>`}
+        <div class="hero-actions">
+          ${actions}
+          <button class="btn ghost" type="button" data-open-month="${c.key}">Month details ${icon("chev")}</button>
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* 3D tilt that follows the mouse: strong on the pot card, subtle on every other card.
+   Desktop only; phones get a press effect instead. Skipped when the phone/PC asks for reduced motion. TILT_ALL_PATCHED */
+(() => {
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const VARS = ["--rx", "--ry", "--px", "--py", "--tax", "--tay", "--tang"];
+  let frame = 0;
+  const reset = (el) => { el.classList.remove("tilting"); VARS.forEach((p) => el.style.removeProperty(p)); };
+  document.addEventListener("pointermove", (ev) => {
+    if (REDUCED || !fine.matches) return;
+    const el = ev.target.closest?.(".hero, .view .card");
+    document.querySelectorAll(".tilting").forEach((h) => { if (h !== el) reset(h); });
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width - 0.5;
+    const y = (ev.clientY - r.top) / r.height - 0.5;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      el.classList.add("tilting");
+      el.style.setProperty("--gx", `${((x + 0.5) * 100).toFixed(1)}%`);
+      el.style.setProperty("--gy", `${((y + 0.5) * 100).toFixed(1)}%`);
+      if (el.classList.contains("hero")) {
+        el.style.setProperty("--rx", `${(-y * 7).toFixed(2)}deg`);
+        el.style.setProperty("--ry", `${(x * 9).toFixed(2)}deg`);
+        el.style.setProperty("--px", x.toFixed(3));
+        el.style.setProperty("--py", y.toFixed(3));
+      } else {
+        // big cards tilt less; the axis is perpendicular to the mouse offset
+        const max = r.height > 520 ? 1.6 : 3.2;
+        el.style.setProperty("--tax", (-y).toFixed(3));
+        el.style.setProperty("--tay", x.toFixed(3));
+        el.style.setProperty("--tang", `${(Math.min(1, Math.hypot(x, y) * 2) * max).toFixed(2)}deg`);
+      }
+    });
+  }, { passive: true });
+  window.addEventListener("blur", () => document.querySelectorAll(".tilting").forEach(reset));
+  document.addEventListener("scroll", () => document.querySelectorAll(".tilting").forEach(reset), { passive: true });
+})();
+
 /* ============ render: overview ============ */
 function renderOverview(root) {
   const v = state.view;
   const c = v.current;
-  const over = c.potLeft < -L.EPS;
-  const start = c.potCarried + c.potIn;
-  const used = start > 0 ? c.potOut / start : c.potOut > 0 ? 1 : 0;
-  const R = 80;
-  const len = 2 * Math.PI * R;
-  const off = len * (1 - clamp(used, 0, 1));
-  const holderShort = shortName(v.holder);
-
-  const headline = over
-    ? `Pot is short by <span ${countAttr(-c.potLeft)}>${money(-c.potLeft)}</span>`
-    : `<span ${countAttr(c.potLeft)}>${money(c.potLeft)}</span> left in the pot`;
-  const sub = over
-    ? `${holderShort} has paid more from the pot than was collected. Time to collect pot money.`
-    : `The group's cash that ${holderShort} is holding. It's already taken off ${holderShort}'s wallet below.${c.daysLeft ? ` About ${money(c.dailyRoom)} a day for the ${plural(c.daysLeft, "day")} left.` : ""}`;
-
   root.innerHTML = `
     <div class="stack">
-      <section class="hero ${over ? "over" : ""} reveal">
-        <div class="ring" style="--len:${len};--off:${off}">
-          <svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="${R}"/><circle class="bar" cx="100" cy="100" r="${R}"/></svg>
-          <div class="ring-center"><small>Spent</small><strong>${Math.round(used * 100)}%</strong><span>of ${money(start)}</span></div>
-        </div>
-        <div class="hero-copy">
-          <h2>${esc(c.label)} pot <span class="hero-chip">held by ${esc(v.holderName)}</span></h2>
-          <p class="headline">${headline}</p>
-          <p class="sub">${sub}</p>
-          <div class="hero-stats">
-            <div class="hero-stat"><small>From last month</small><strong ${countAttr(c.potCarried, { signed: true })}>${money(c.potCarried, true)}</strong></div>
-            <div class="hero-stat"><small>+ Collected</small><strong ${countAttr(c.potIn)}>${money(c.potIn)}</strong></div>
-            <div class="hero-stat"><small>− Paid from pot</small><strong ${countAttr(c.potOut)}>${money(c.potOut)}</strong></div>
-            <div class="hero-stat"><small>= Left</small><strong ${countAttr(c.potLeft)}>${money(c.potLeft)}</strong></div>
-          </div>
-          <div class="hero-actions">
-            ${state.canSave ? `<button class="btn" type="button" data-open-form="meal">${icon("plus")} Add expense</button><button class="btn ghost" type="button" data-open-form="pot">${icon("pot")} Pot money</button>` : ""}
-            <button class="btn ghost" type="button" data-open-month="${c.key}">Month details ${icon("chev")}</button>
-          </div>
-        </div>
-      </section>
+      ${potHero(v, c)}
 
       ${sourcesCard(c)}
 

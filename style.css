@@ -234,78 +234,126 @@ button { cursor: pointer; }
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); transition-delay: calc(var(--i, 0) * 60ms); }
 .reveal.in { opacity: 1; transform: none; }
 
-/* ============ hero ============ */
+/* ============ pot card (3D) ============ POT3D_PATCHED */
+.hero-stage { perspective: 1200px; }
 .hero {
-  position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center;
-  padding: 26px; border-radius: 26px; color: #fff;
+  --g1: #10b981; --g2: #0d9488; --g3: #2563eb; --edge: #0a6b5c; --glow: rgba(13, 148, 136, 0.7); --ink: #0f766e;
+  --liq1: rgba(255, 255, 255, 0.62); --liq2: rgba(255, 255, 255, 0.3);
+  position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; gap: 34px; align-items: center;
+  padding: 28px 30px; border-radius: 28px; color: #fff;
   background:
-    radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, 0.18), transparent 50%),
-    linear-gradient(135deg, #10b981 0%, #0d9488 55%, #2563eb 125%);
-  box-shadow: 0 30px 60px -28px rgba(13, 148, 136, 0.75);
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, 0.2), transparent 50%),
+    linear-gradient(135deg, var(--g1) 0%, var(--g2) 55%, var(--g3) 125%);
+  background-size: 100% 100%, 220% 220%;
+  /* a solid lower edge makes the card look like a thick 3D slab */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 10px 0 -2px var(--edge), 0 34px 60px -26px var(--glow);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s var(--ease), box-shadow 0.4s;
+  animation: heroDrift 14s ease-in-out infinite alternate;
+  will-change: transform;
 }
-.hero.over { background: radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, 0.16), transparent 50%), linear-gradient(135deg, #e5484d, #b4236b 70%, #5b21b6 130%); box-shadow: 0 30px 60px -28px rgba(229, 72, 77, 0.7); }
-.hero.over .hero-actions .btn:not(.ghost) { color: #c2234f; }
-.hero::after {
-  content: ""; position: absolute; inset: -40% -10% auto auto; width: 380px; height: 380px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 65%); animation: float 9s ease-in-out infinite;
-}
-@keyframes float { 50% { transform: translate(-30px, 30px) scale(1.1); } }
-.hero > * { position: relative; z-index: 1; }
-.ring { position: relative; width: 190px; height: 190px; }
-.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.ring circle { fill: none; stroke-width: 14; stroke-linecap: round; }
-.ring .track { stroke: rgba(255, 255, 255, 0.22); }
-.ring .bar { stroke: #fff; stroke-dasharray: var(--len); stroke-dashoffset: var(--off); animation: ringIn 1.6s var(--ease) both; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5)); }
-@keyframes ringIn { from { stroke-dashoffset: var(--len); } }
-.ring-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-.ring-center small { font-size: 12px; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
-.ring-center strong { font-family: var(--display); font-size: 28px; line-height: 1.1; }
-.ring-center span { font-size: 12px; opacity: 0.85; }
-.hero-copy h2 { font-size: 15px; font-family: var(--font); font-weight: 600; opacity: 0.9; display: flex; align-items: center; gap: 8px; }
-.hero-copy .headline { font-family: var(--display); font-size: clamp(26px, 4vw, 38px); font-weight: 700; margin: 6px 0 4px; line-height: 1.1; }
-.hero-copy .sub { opacity: 0.9; max-width: 520px; }
-.hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
-.hero-stat { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 14px; padding: 10px 12px; backdrop-filter: blur(6px); }
-.hero-stat small { display: block; font-size: 11.5px; opacity: 0.85; font-weight: 500; }
-.hero-stat strong { font-family: var(--display); font-size: 18px; font-weight: 700; }
-.hero-chip { background: rgba(255, 255, 255, 0.2); padding: 3px 9px; border-radius: 999px; font-size: 12px; }
-
-/* --- pot card animations --- */
-/* 1. the colours slowly drift */
-.hero { background-size: 100% 100%, 220% 220%; animation: heroDrift 14s ease-in-out infinite alternate; }
+.hero.tilting { transition: transform 0.12s linear; }
+.hero.s-low   { --g1: #f59e0b; --g2: #ea580c; --g3: #db2777; --edge: #a8430a; --glow: rgba(234, 88, 12, 0.7); --ink: #c2410c; }
+.hero.s-empty { --g1: #64748b; --g2: #475569; --g3: #7c3aed; --edge: #2f3a4a; --glow: rgba(71, 85, 105, 0.7); --ink: #334155; }
+.hero.s-over  { --g1: #ef4444; --g2: #be185d; --g3: #6d28d9; --edge: #8a1538; --glow: rgba(229, 72, 77, 0.8); --ink: #be123c;
+  --liq1: rgba(255, 220, 220, 0.5); --liq2: rgba(255, 180, 180, 0.25);
+  animation: heroDrift 14s ease-in-out infinite alternate, overPulse 2.4s ease-in-out infinite; }
+/* colour level by how much is left: full (60%+) green, healthy (35–60%) teal-blue, half (20–35%) yellow */
+.hero.t-good { --g1: #06b6d4; --g2: #0891b2; --g3: #2563eb; --edge: #0b5e73; --glow: rgba(8, 145, 178, 0.7); --ink: #0e7490; }
+.hero.t-half { --g1: #eab308; --g2: #d97706; --g3: #ea580c; --edge: #8a4b06; --glow: rgba(217, 119, 6, 0.7); --ink: #a16207; }
+.hero.s-fresh, .hero.s-none { --g1: #3b82f6; --g2: #6366f1; --g3: #8b5cf6; --edge: #3730a3; --glow: rgba(99, 102, 241, 0.7); --ink: #4338ca; }
 @keyframes heroDrift { from { background-position: 0 0, 0% 30%; } to { background-position: 0 0, 100% 70%; } }
-/* 2. a soft light sweeps across every few seconds */
+@keyframes overPulse { 50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 0 -2px var(--edge), 0 34px 80px -18px rgba(229, 72, 77, 0.95); } }
+.hero > * { position: relative; z-index: 1; }
+/* soft moving light: a sweep every few seconds + a glare that follows the mouse */
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
-  transform: translateX(-120%); animation: heroShine 6.5s ease-in-out 1.2s infinite;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.2) 50%, transparent 65%);
+  transform: translateX(-120%); animation: heroShine 7s ease-in-out 1.4s infinite;
 }
 @keyframes heroShine { 0% { transform: translateX(-120%); } 35%, 100% { transform: translateX(120%); } }
-/* 3. the ring breathes with a gentle glow */
-.ring { animation: ringGlow 3.2s ease-in-out 1.6s infinite; border-radius: 50%; }
-@keyframes ringGlow { 50% { filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.45)); transform: scale(1.025); } }
-/* 4. headline and the four numbers rise in one after another */
-.hero-copy .headline { animation: heroRise 0.7s var(--spring) 0.15s backwards; }
-.hero-stat { animation: heroRise 0.6s var(--spring) backwards; transition: transform 0.25s var(--spring), background 0.25s; }
+.hero::after {
+  content: ""; position: absolute; inset: -40% -10% auto auto; width: 380px; height: 380px; border-radius: 50%; z-index: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 65%); animation: float 9s ease-in-out infinite;
+}
+@keyframes float { 50% { transform: translate(-30px, 30px) scale(1.1); } }
+.hero-glare { position: absolute !important; inset: 0; z-index: 0 !important; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.22), transparent 60%); }
+.hero.tilting .hero-glare { opacity: 1; }
+
+/* --- the 3D glass pot --- */
+.pot3d { position: relative; width: 168px; height: 214px; display: grid; justify-items: center; align-content: end;
+  transform: translate3d(calc(var(--px, 0) * 16px), calc(var(--py, 0) * 12px), 0); transition: transform 0.5s var(--ease);
+  animation: potBob 5s ease-in-out infinite; }
+.hero.tilting .pot3d { transition: transform 0.12s linear; }
+@keyframes potBob { 50% { translate: 0 -6px; } }
+.pot-shadow { position: absolute; bottom: -10px; width: 140px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.35), transparent); animation: shadowBob 5s ease-in-out infinite; }
+@keyframes shadowBob { 50% { transform: scale(0.88); opacity: 0.7; } }
+.pot-lid { position: relative; z-index: 2; width: 112px; height: 24px; margin-bottom: -6px; border-radius: 12px 12px 8px 8px;
+  background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.72) 60%, rgba(255, 255, 255, 0.5));
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12), inset 0 -3px 6px rgba(0, 0, 0, 0.08); }
+.pot-lid i { position: absolute; left: 50%; top: -9px; width: 30px; height: 12px; translate: -50% 0; border-radius: 8px 8px 3px 3px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.1); }
+.pot-jar { position: relative; width: 160px; height: 184px; overflow: hidden; isolation: isolate;
+  border-radius: 30px 30px 52px 52px / 26px 26px 64px 64px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0.12));
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 -14px 30px rgba(0, 0, 0, 0.14), inset 12px 0 22px rgba(255, 255, 255, 0.1), 0 22px 34px -14px rgba(0, 0, 0, 0.45); }
+.pot-liquid { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--fill) * 100%);
+  background: linear-gradient(180deg, var(--liq1), var(--liq2)); animation: fillUp 1.8s var(--ease) 0.2s backwards; transition: height 1.2s var(--ease); }
+@keyframes fillUp { from { height: 0; } }
+.wave { position: absolute; left: 0; bottom: calc(100% - 2px); width: 200%; height: 16px; fill: var(--liq1); }
+.wave.w1 { animation: waveX 3.6s linear infinite; }
+.wave.w2 { opacity: 0.5; bottom: calc(100% - 5px); animation: waveX 5.4s linear infinite reverse; }
+@keyframes waveX { to { transform: translateX(-50%); } }
+.bub { position: absolute; bottom: 0; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.85); opacity: 0; animation: bubble 4.2s ease-in infinite; }
+.bub.b1 { left: 26%; }
+.bub.b2 { left: 56%; width: 5px; height: 5px; animation-delay: 1.5s; }
+.bub.b3 { left: 74%; width: 9px; height: 9px; animation-delay: 2.8s; }
+@keyframes bubble { 0% { bottom: 0; opacity: 0; } 15% { opacity: 1; } 90% { opacity: 0.8; } 100% { bottom: 92%; opacity: 0; } }
+.pot-glass { position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: linear-gradient(100deg, transparent 12%, rgba(255, 255, 255, 0.4) 16%, transparent 24%), linear-gradient(100deg, transparent 72%, rgba(255, 255, 255, 0.16) 76%, transparent 80%); }
+.pot-label { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; text-align: center; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28); padding: 0 10px; }
+.pot-label small { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; opacity: 0.9; }
+.pot-label strong { font-family: var(--display); font-size: 34px; line-height: 1.05; }
+.pot-label.long strong { font-size: 19px; }
+.pot-label span { font-size: 12px; opacity: 0.9; }
+.s-empty .pot-jar, .s-fresh .pot-jar, .s-none .pot-jar { border-style: dashed; }
+.s-over .pot3d { animation: potBob 5s ease-in-out infinite, potShake 3.4s ease-in-out 1.5s infinite; }
+@keyframes potShake { 0%, 86%, 100% { rotate: 0deg; } 89% { rotate: -4deg; } 92% { rotate: 4deg; } 95% { rotate: -2deg; } }
+
+/* --- text side --- */
+.hero-copy { transform: translate3d(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 5px), 0); transition: transform 0.5s var(--ease); min-width: 0; }
+.hero.tilting .hero-copy { transition: transform 0.12s linear; }
+.hero-copy h2 { font-size: 15px; font-family: var(--font); font-weight: 600; opacity: 0.92; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hero-copy .headline { font-family: var(--display); font-size: clamp(26px, 4vw, 38px); font-weight: 700; margin: 6px 0 4px; line-height: 1.1; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.1); animation: heroRise 0.7s var(--spring) 0.15s backwards; }
+.hero-copy .sub { opacity: 0.92; max-width: 540px; }
+.hero-chip { background: rgba(255, 255, 255, 0.2); padding: 3px 9px; border-radius: 999px; font-size: 12px; }
+.hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+/* raised 3D tiles: they lift on hover and press down on click */
+.hero-stat { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 15px; padding: 10px 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 0 rgba(0, 0, 0, 0.14);
+  transition: transform 0.25s var(--spring), box-shadow 0.25s, background 0.25s; animation: heroRise 0.6s var(--spring) backwards; }
 .hero-stat:nth-child(1) { animation-delay: 0.25s; }
 .hero-stat:nth-child(2) { animation-delay: 0.35s; }
 .hero-stat:nth-child(3) { animation-delay: 0.45s; }
 .hero-stat:nth-child(4) { animation-delay: 0.55s; }
-.hero-stat:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.22); }
+.hero-stat:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 7px 0 rgba(0, 0, 0, 0.14); background: rgba(255, 255, 255, 0.22); }
+.hero-stat:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 0 rgba(0, 0, 0, 0.14); }
+.hero-stat small { display: block; font-size: 11.5px; opacity: 0.88; font-weight: 500; }
+.hero-stat strong { font-family: var(--display); font-size: 18px; font-weight: 700; display: inline-block; }
+.hero-stat.key { background: rgba(255, 255, 255, 0.26); }
+.hero-stat.key strong { animation: leftPulse 2.8s ease-in-out 2s infinite; }
+@keyframes leftPulse { 50% { text-shadow: 0 0 14px rgba(255, 255, 255, 0.8); } }
 @keyframes heroRise { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
-/* 5. "Left" number gets a soft pulse so the key figure stands out */
-.hero-stat:last-child strong { display: inline-block; animation: leftPulse 2.8s ease-in-out 2s infinite; }
-@keyframes leftPulse { 50% { text-shadow: 0 0 14px rgba(255, 255, 255, 0.75); } }
-/* pot short: a slow red warning pulse instead */
-.hero.over { animation: heroDrift 14s ease-in-out infinite alternate, overPulse 2.4s ease-in-out infinite; }
-@keyframes overPulse { 50% { box-shadow: 0 30px 70px -20px rgba(229, 72, 77, 0.95); } }
 @media (prefers-reduced-motion: reduce) {
-  .hero, .hero.over, .hero::before, .ring, .hero-stat:last-child strong { animation: none !important; }
-  .hero::before { display: none; }
+  .hero, .hero::before, .hero::after, .pot3d, .pot-shadow, .wave, .bub, .pot-liquid, .hero-stat.key strong { animation: none !important; }
+  .hero::before, .bub { display: none; }
+  .hero, .pot3d, .hero-copy { transform: none !important; }
 }
 .hero-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-.hero-actions .btn { background: rgba(255, 255, 255, 0.95); color: #0f766e; border: 0; }
-.hero-actions .btn.ghost { background: rgba(255, 255, 255, 0.15); color: #fff; }
+.hero-actions .btn { background: rgba(255, 255, 255, 0.95); color: var(--ink); border: 0; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14); transition: transform 0.2s var(--spring), box-shadow 0.2s; }
+.hero-actions .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14); }
+.hero-actions .btn.ghost { background: rgba(255, 255, 255, 0.15); color: #fff; box-shadow: none; }
 
 /* where the money came from */
 .sources-total { text-align: right; }
@@ -718,7 +766,11 @@ tr.current td:first-child::after { content: "now"; margin-left: 8px; font-size: 
   .hero-copy .sub { margin: 0 auto; }
   .hero-copy h2 { justify-content: center; }
   .hero-actions { justify-content: center; }
-  .ring { width: 170px; height: 170px; }
+  .hero { gap: 22px; }
+  .pot3d { width: 150px; height: 190px; }
+  .pot-jar { width: 142px; height: 162px; }
+  .pot-lid { width: 100px; }
+  .pot-label strong { font-size: 30px; }
   .grid.three, .skeleton-row { grid-template-columns: 1fr; }
   .wallet { grid-template-columns: auto 1fr auto; }
   .wallet .diverge { grid-column: 1 / -1; grid-row: 2; }
@@ -766,3 +818,60 @@ tr.current td:first-child::after { content: "now"; margin-left: 8px; font-size: 
 .wm-rows .wm-total { border-bottom: 0; border-top: 2px solid var(--line-2); margin-top: 2px; }
 .wm-rows .wm-total b { font-size: 17px; }
 .wallet-math .wm-note { font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+
+
+/* ============ 3D everywhere ============ TILT_ALL_PATCHED */
+:root { --card-edge: rgba(30, 30, 60, 0.09); --card-hi: rgba(255, 255, 255, 0.9); --press: rgba(30, 30, 60, 0.12); }
+:root[data-theme="dark"] { --card-edge: rgba(0, 0, 0, 0.55); --card-hi: rgba(255, 255, 255, 0.06); --press: rgba(0, 0, 0, 0.5); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --card-edge: rgba(0, 0, 0, 0.55); --card-hi: rgba(255, 255, 255, 0.06); --press: rgba(0, 0, 0, 0.5); } }
+
+/* cards: a thick slab with a lit top edge; on a computer they tilt toward the mouse with a soft glare */
+.grid, .stack, .view { perspective: 1600px; }
+.view .card {
+  box-shadow: inset 0 1px 0 var(--card-hi), 0 6px 0 -2px var(--card-edge), var(--shadow);
+  rotate: var(--tax, 0) var(--tay, 1) 0 var(--tang, 0deg);
+  transition: rotate 0.6s var(--ease), translate 0.4s var(--spring), box-shadow 0.35s, opacity 0.6s var(--ease), transform 0.6s var(--ease);
+  transition-delay: 0s, 0s, 0s, calc(var(--i, 0) * 60ms), calc(var(--i, 0) * 60ms); /* keep the staggered fade-in */
+}
+.view .card.tilting {
+  translate: 0 -4px;
+  box-shadow: inset 0 1px 0 var(--card-hi), 0 10px 0 -3px var(--card-edge), var(--shadow-lg);
+  background-image: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.07), transparent 60%);
+  transition: rotate 0.12s linear, translate 0.3s var(--spring), box-shadow 0.3s, opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+@media (hover: none) { .view .card:active { translate: 0 2px; box-shadow: inset 0 1px 0 var(--card-hi), 0 3px 0 -2px var(--card-edge), var(--shadow); } }
+
+/* small raised parts */
+.tile .tile-icon, .type-icon, .person-card .top .avatar {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(0, 0, 0, 0.08), 0 3px 0 var(--card-edge);
+}
+.tile strong { text-shadow: 0 2px 0 var(--card-edge); }
+.avatar { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.14), 0 6px 14px -8px hsl(var(--h) 80% 45%); }
+
+/* wallet rows lift like keys */
+.wallet:hover { transform: translateY(-2px); box-shadow: 0 4px 0 var(--card-edge), var(--shadow); background: var(--card-solid); }
+.wallet:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--card-edge); }
+.diverge { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16); }
+.diverge i { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.12); }
+.hbar .track { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14); }
+.hbar .fill { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+.col i, .cols i { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 2px 0 0 var(--card-edge); }
+
+/* entries and buttons press down */
+.entry { box-shadow: 0 3px 0 var(--card-edge); transition: border-color 0.2s, box-shadow 0.3s, transform 0.3s var(--spring); }
+.entry:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--card-edge), var(--shadow); }
+.btn { box-shadow: 0 3px 0 var(--press); }
+.btn:hover { box-shadow: 0 4px 0 var(--press), var(--shadow); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--press); }
+.btn.primary { box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 10px 24px -10px var(--accent); }
+.btn.primary:active { box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 55%, #000); }
+.btn.ghost { box-shadow: none; }
+.chip { box-shadow: 0 2px 0 var(--card-edge); }
+.chip:active { transform: translateY(1px); box-shadow: none; }
+.fab { box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 16px 34px -10px var(--accent); }
+.fab:active { transform: translateY(3px) scale(0.97); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 55%, #000); }
+.tab-ink { box-shadow: inset 0 1px 0 var(--card-hi), 0 3px 0 var(--card-edge), var(--shadow); }
+
+@media (prefers-reduced-motion: reduce) {
+  .view .card, .view .card.tilting { rotate: none !important; translate: none !important; }
+}
