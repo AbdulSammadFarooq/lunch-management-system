@@ -100,7 +100,8 @@
       { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 190 }, "for": ["wajahat", "umair", "rizwan"] }
     ],
     "2026-12-29": [
-      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 810 }, "for": ["wajahat", "umair", "rizwan", "junaid"] }
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 810 }, "for": ["wajahat", "umair", "rizwan", "junaid"] },
+      { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 430 }, "for": ["sammad", "wajahat", "umair", "rizwan", "junaid"] }
     ]
   }
 }
