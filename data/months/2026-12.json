@@ -109,7 +109,9 @@
       { "type": "transfer", "title": "Exchange", "from": "sammad", "to": "wajahat", "amount": 150, "ownMoney": true }
     ],
     "2026-12-31": [
-      { "type": "transfer", "title": "Exchange", "from": "sammad", "to": "wajahat", "amount": 1000, "ownMoney": true }
+      { "type": "transfer", "title": "Exchange", "from": "sammad", "to": "wajahat", "amount": 1000, "ownMoney": true },
+      { "type": "meal", "title": "Lunch", "paidBy": { "sammad": 480 }, "for": ["wajahat", "umair", "junaid"] },
+      { "type": "meal", "title": "Snacks", "paidBy": { "sammad": 220 }, "for": ["sammad", "wajahat", "umair", "junaid"] }
     ]
   }
 }
