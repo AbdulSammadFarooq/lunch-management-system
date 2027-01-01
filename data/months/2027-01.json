@@ -1,0 +1,8 @@
+{
+  "month": "2027-01",
+  "days": {
+    "2027-01-01": [
+      { "type": "meal", "title": "Lunch", "paidBy": { "junaid": 3561 }, "for": ["sammad", "wajahat", "umair", "rizwan", "junaid"] }
+    ]
+  }
+}
